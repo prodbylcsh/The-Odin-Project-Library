@@ -1,5 +1,8 @@
 const myLibrary = [];
 const libraryDiv = document.querySelector(".library");
+const addBookBtn = document.querySelector(".add-book");
+
+addBookBtn.addEventListener("click", showDialog);
 
 function Book(name, author, pages) {
     this.name = name;
@@ -36,4 +39,126 @@ for (let i = 0; i < myLibrary.length; i++) {
     div.appendChild(details);
 
     libraryDiv.appendChild(div);
+}
+
+function showDialog(e) {
+    const dialog = createDialog();
+    dialog.addEventListener("close", () => {
+        dialog.remove();
+    })
+
+    const form = createForm();
+    const bookInfoFieldset = document.createElement("fieldset");
+    const readFieldset = document.createElement("fieldset");
+
+    const bookInfoLegend = document.createElement("legend");
+    bookInfoLegend.textContent = "Book info";
+    bookInfoFieldset.appendChild(bookInfoLegend);
+
+    const readLegend = document.createElement("legend");
+    readLegend.textContent = "Have you read the book?";
+    readFieldset.appendChild(readLegend);
+
+    const titleContainer = document.createElement("div");
+    const authorContainer = document.createElement("div");
+    const pagesContainer = document.createElement("div");
+    const readContainer = document.createElement("div");
+
+    const TITLE_ID = "title";
+    const AUTHOR_ID = "author";
+    const PAGES_ID = "pages";
+    const READ_ID_YES = "read-yes";
+    const READ_ID_NO = "read-no";
+
+    const titleLabel = createLabel(TITLE_ID);
+    const authorLabel = createLabel(AUTHOR_ID);
+    const pagesLabel = createLabel(PAGES_ID);
+    const readLabelYes = createLabel(READ_ID_YES);
+    readLabelYes.textContent = "Yes";
+    const readLabelNo = createLabel(READ_ID_NO);
+    readLabelNo.textContent = "No";
+
+    const titleInput = createInput("text", TITLE_ID, "Harry Potter");
+    const authorInput = createInput("text", AUTHOR_ID, "J.K.Rowling");
+    const pagesInput = createInput("number", PAGES_ID, "301");
+    Object.assign(pagesInput, {
+        min: "1",
+        step: "1",
+        pattern: "\d*",
+    });
+    const readInputYes = createInput("radio", READ_ID_YES);
+    Object.assign(readInputYes, {
+        value: "yes"
+    });
+
+    const readInputNo = createInput("radio", READ_ID_NO);
+    Object.assign(readInputNo, {
+        value: "no"
+    });
+
+    titleContainer.appendChild(titleLabel);
+    titleContainer.appendChild(titleInput);
+    authorContainer.appendChild(authorLabel);
+    authorContainer.appendChild(authorInput);
+    pagesContainer.appendChild(pagesLabel);
+    pagesContainer.appendChild(pagesInput);
+    readContainer.appendChild(readLabelYes);
+    readContainer.appendChild(readInputYes);
+    readContainer.appendChild(readLabelNo);
+    readContainer.appendChild(readInputNo);
+
+    bookInfoFieldset.appendChild(titleContainer);
+    bookInfoFieldset.appendChild(authorContainer);
+    bookInfoFieldset.appendChild(pagesContainer);
+
+    readFieldset.appendChild(readContainer);
+
+    dialog.appendChild(bookInfoFieldset);
+    dialog.appendChild(readFieldset);
+
+    document.body.appendChild(dialog);
+    dialog.showModal();
+}
+
+function createDialog() {
+    const dialog = document.createElement("dialog");
+    dialog.setAttribute("closedby", "any");
+
+    return dialog;
+}
+
+function createForm() {
+    const form = document.createElement("form");
+    form.setAttribute("method", "dialog");
+    form.classList.add("book-form");
+    form.id = "book-form";
+
+    return form;
+}
+
+function createLabel(id) {
+    const label = document.createElement("label");
+    label.setAttribute("for", id);
+
+    const content = id.charAt(0).toUpperCase() + id.slice(1);
+    label.textContent = `${content}:`;
+
+    return label;
+}
+
+function createInput(type, id, placeholder = null) {
+    const input = document.createElement("input");
+    Object.assign(input, {
+        type,
+        id,
+        name: id,
+    });
+
+    if (placeholder) {
+        Object.assign(input, {
+            placeholder,
+        })
+    }
+
+    return input;
 }
