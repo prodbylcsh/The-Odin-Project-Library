@@ -48,8 +48,12 @@ function showDialog(e) {
     })
 
     const form = createForm();
+    const submit = createSubmitBtn();
     const bookInfoFieldset = document.createElement("fieldset");
+    bookInfoFieldset.classList.add("book-info-fields");
+
     const readFieldset = document.createElement("fieldset");
+    readFieldset.classList.add("read-fields");
 
     const bookInfoLegend = document.createElement("legend");
     bookInfoLegend.textContent = "Book info";
@@ -84,16 +88,17 @@ function showDialog(e) {
     Object.assign(pagesInput, {
         min: "1",
         step: "1",
-        pattern: "\d*",
     });
     const readInputYes = createInput("radio", READ_ID_YES);
     Object.assign(readInputYes, {
-        value: "yes"
+        value: "yes",
+        name: "read",
     });
 
     const readInputNo = createInput("radio", READ_ID_NO);
     Object.assign(readInputNo, {
-        value: "no"
+        value: "no",
+        name: "read",
     });
 
     titleContainer.appendChild(titleLabel);
@@ -113,8 +118,11 @@ function showDialog(e) {
 
     readFieldset.appendChild(readContainer);
 
-    dialog.appendChild(bookInfoFieldset);
-    dialog.appendChild(readFieldset);
+    form.appendChild(bookInfoFieldset);
+    form.appendChild(readFieldset);
+    form.appendChild(submit);
+
+    dialog.appendChild(form);
 
     document.body.appendChild(dialog);
     dialog.showModal();
@@ -141,7 +149,7 @@ function createLabel(id) {
     label.setAttribute("for", id);
 
     const content = id.charAt(0).toUpperCase() + id.slice(1);
-    label.textContent = `${content}:`;
+    label.textContent = `${content}* :`;
 
     return label;
 }
@@ -152,6 +160,7 @@ function createInput(type, id, placeholder = null) {
         type,
         id,
         name: id,
+        required: true,
     });
 
     if (placeholder) {
@@ -161,4 +170,14 @@ function createInput(type, id, placeholder = null) {
     }
 
     return input;
+}
+
+function createSubmitBtn() {
+    const button = document.createElement("button");
+    Object.assign(button, {
+        type: "submit",
+    });
+    button.textContent = "Add New Book";
+
+    return button;
 }

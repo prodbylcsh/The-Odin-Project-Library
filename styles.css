@@ -60,3 +60,128 @@ h1 {
 .add-book:hover {
     cursor: pointer;
 }
+
+dialog {
+    width: min(90vw, 500px);
+    max-height: 80vh;
+    border: none;
+    border-radius: 1rem;
+    box-shadow: 5px 5px 0px 0px rgb(0, 0, 0);
+}
+
+dialog>form {
+    display: grid;
+    grid-template: 1fr min-content / 1fr;
+    grid-auto-rows: min-content;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: row;
+    gap: 1rem;
+}
+
+legend {
+    font-weight: bold;
+}
+
+fieldset {
+    border-radius: 1rem;
+}
+
+.book-info-fields {
+    display: grid;
+    grid-template: 1fr 1fr 1fr / 1fr;
+    gap: 1rem;
+}
+
+fieldset>div {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+form input[type="text"] {
+    border: 1px solid rgb(0, 0, 0);
+    border-radius: 0.5rem;
+}
+
+form input[type="number"] {
+    border-radius: 0.5rem;
+}
+
+form input:focus {
+    box-shadow: 3px 3px;
+}
+
+form input {
+    line-height: 1.5rem;
+    padding: 5px;
+    transition: box-shadow 0.2s ease;
+}
+
+form input[type="text"]:focus,
+form input[type="number"]:focus {
+    outline: none;
+    border: 2px solid rgb(160, 110, 0);
+    box-shadow: 3px 3px rgb(85, 58, 0);
+}
+
+form input[type="radio"] {
+    appearance: none;
+    border: 2px solid black;
+    cursor: pointer;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    border-radius: 4px;
+    flex-shrink: 0;
+    position: relative;
+}
+
+form input[type="radio"]::before,
+form input[type="radio"]::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 14px;
+    height: 2px;
+    background: rgb(160, 110, 0);
+    transition: transform 0.2s ease-in;
+}
+
+form input[type="radio"]::before {
+    transform: translate(-50%, -50%) rotate(45deg) scaleX(0);
+}
+
+form input[type="radio"]::after {
+    transform: translate(-50%, -50%) rotate(-45deg) scaleX(0);
+    /* second stroke draws slightly after the first */
+    transition-delay: 0.15s;
+}
+
+form input[type="radio"]:checked::before {
+    transform: translate(-50%, -50%) rotate(45deg) scaleX(1);
+}
+
+form input[type="radio"]:checked::after {
+    transform: translate(-50%, -50%) rotate(-45deg) scaleX(1);
+}
+
+form input[type="radio"]:checked {
+    box-shadow: 3px 3px;
+}
+
+form button[type="submit"] {
+    border: 2px solid black;
+    border-radius: 1rem;
+    margin: 0;
+    padding: 0;
+    width: max-content;
+    padding: 10px;
+    transition: box-shadow 0.2s ease;
+}
+
+form button:hover {
+    cursor: pointer;
+    box-shadow: 5px 5px;
+}
