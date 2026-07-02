@@ -53,6 +53,17 @@ function createBookCard(book) {
     details.textContent = `${book.author}, ${book.pages}`;
     div.appendChild(details);
 
+    const indicator = document.createElement("button");
+    indicator.classList.add("read-indicator");
+    indicator.setAttribute("type", "button");
+
+    if (book.read === "yes") {
+        indicator.classList.add("read");
+    }
+
+    indicator.addEventListener("click", toggleRead);
+    div.appendChild(indicator);
+
     const deleteBookBtn = document.createElement("button");
     deleteBookBtn.classList.add("delete-book");
     deleteBookBtn.setAttribute("aria-label", "Remove book");
@@ -316,4 +327,14 @@ function removeBook(event) {
     removeBookFromLibrary(bookId);
 
     bookCard.remove();
+}
+
+function toggleRead(event) {
+    const button = event.currentTarget;
+    const bookCard = button.closest(".book");
+    const bookId = bookCard.getAttribute("data-id");
+    const book = getBookById(bookId);
+
+    book.read = book.read === "yes" ? "no" : "yes";
+    button.classList.toggle("read", book.read === "yes");
 }

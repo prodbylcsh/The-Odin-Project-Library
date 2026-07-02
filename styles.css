@@ -32,13 +32,23 @@ h1 {
 }
 
 .book {
-    border: 1px solid rgb(135, 83, 0);
+    border: 2px solid rgb(135, 83, 0);
     border-radius: 1rem;
     padding: 10px;
     display: grid;
-    grid-template: min-content min-content / 1fr;
-    grid-auto-rows: 1fr;
-    grid-auto-flow: row;
+    grid-template: min-content 1fr min-content / 1fr min-content;
+    gap: 0.25rem 0.5rem;
+}
+
+.book>h1 {
+    grid-column: 1;
+    grid-row: 1;
+}
+
+.book>.details {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: start;
 }
 
 .details {
@@ -214,10 +224,33 @@ form input.input-error {
 }
 
 .delete-book {
-    width: 15%;
     border: none;
     background: none;
     cursor: pointer;
+    grid-column: 2;
+    grid-row: 3;
     justify-self: end;
     align-self: end;
+}
+
+.read-indicator {
+    --indicator-color: red;
+    border: none;
+    background-color: var(--indicator-color);
+    border-radius: 50%;
+    padding: 0;
+    width: 15px;
+    height: 15px;
+    display: inline-flex;
+    cursor: pointer;
+    justify-self: center;
+    align-self: start;
+    grid-column: 2;
+    grid-row: 1;
+    box-shadow: 0px 0px 20px 0px var(--indicator-color);
+    transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.read-indicator.read {
+    --indicator-color: rgb(26, 206, 26);
 }
