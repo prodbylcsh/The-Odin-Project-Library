@@ -2,30 +2,43 @@ const myLibrary = [];
 const libraryDiv = document.querySelector(".library");
 const addBookBtn = document.querySelector(".add-book");
 
+const ERROR_MESSAGES = {
+    title: "Please enter a book title.",
+    author: "Please enter an author.",
+    pages: "Please enter number of pages.",
+};
+
 addBookBtn.addEventListener("click", showDialog);
 
-function Book(name, author, pages) {
+function Book(name, author, pages, read) {
     this.name = name;
     this.author = author;
     this.pages = pages;
+    this.read = read;
     this.id = crypto.randomUUID();
 }
 
-function addBookToLibrary(name, author, pages) {
-    const book = new Book(name, author, pages);
+function addBookToLibrary(name, author, pages, read) {
+    const book = new Book(name, author, pages, read);
     myLibrary.push(book);
 }
 
-addBookToLibrary("Harry Potter and the Sorcerer's Stone", "J.K.Rowling", 309);
-addBookToLibrary("1984", "George Orwell", 328);
-addBookToLibrary("Pride and Prejudice", "Jane Austen", 279);
-addBookToLibrary("The Great Gatsby", "F. Scott Fitzgerald", 218);
-addBookToLibrary("To Kill a Mockingbird", "Harper Lee", 281);
-addBookToLibrary("The Lord of the Rings", "J.R.R. Tolkien", 1178);
+addBookToLibrary("Harry Potter and the Sorcerer's Stone", "J.K.Rowling", 309, "yes");
+addBookToLibrary("1984", "George Orwell", 328, "no");
+addBookToLibrary("Pride and Prejudice", "Jane Austen", 279, "no");
+addBookToLibrary("The Great Gatsby", "F. Scott Fitzgerald", 218, "yes");
+addBookToLibrary("To Kill a Mockingbird", "Harper Lee", 281, "no");
+addBookToLibrary("The Lord of the Rings", "J.R.R. Tolkien", 1178, "yes");
 
 for (let i = 0; i < myLibrary.length; i++) {
     const book = myLibrary[i];
 
+    const bookCard = createBookCard(book);
+
+    libraryDiv.appendChild(bookCard);
+}
+
+function createBookCard(book) {
     const div = document.createElement("div");
     div.classList.add("book");
 
@@ -38,7 +51,7 @@ for (let i = 0; i < myLibrary.length; i++) {
     details.textContent = `${book.author}, ${book.pages}`;
     div.appendChild(details);
 
-    libraryDiv.appendChild(div);
+    return div;
 }
 
 function showDialog(e) {
@@ -48,6 +61,40 @@ function showDialog(e) {
     })
 
     const form = createForm();
+    form.setAttribute("novalidate", "");
+    form.addEventListener("focusout", handleFieldValidation);
+    form.addEventListener("submit", function (event) {
+        const requiredFields = form.querySelectorAll("[required]");
+        let isValid = true;
+
+        requiredFields.forEach((field) => {
+            if (!field.validity.valid) {
+                isValid = false;
+            }
+            handleFieldValidation({ target: field });
+        });
+
+        if (!isValid) {
+            event.preventDefault();
+        } else {
+            event.preventDefault();
+
+            const formData = new FormData(this);
+            addBookToLibrary(
+                formData.get("title"),
+                formData.get("author"),
+                formData.get("pages"),
+                formData.get("read"),
+            );
+
+            const newBook = myLibrary.at(-1);
+            const bookCard = createBookCard(newBook);
+            libraryDiv.appendChild(bookCard);
+
+            dialog.remove();
+        }
+    });
+
     const submit = createSubmitBtn();
     const bookInfoFieldset = document.createElement("fieldset");
     bookInfoFieldset.classList.add("book-info-fields");
@@ -67,6 +114,8 @@ function showDialog(e) {
     const authorContainer = document.createElement("div");
     const pagesContainer = document.createElement("div");
     const readContainer = document.createElement("div");
+    const yesContainer = document.createElement("div");
+    const noContainer = document.createElement("div");
 
     const TITLE_ID = "title";
     const AUTHOR_ID = "author";
@@ -83,12 +132,15 @@ function showDialog(e) {
     readLabelNo.textContent = "No";
 
     const titleInput = createInput("text", TITLE_ID, "Harry Potter");
+
     const authorInput = createInput("text", AUTHOR_ID, "J.K.Rowling");
+
     const pagesInput = createInput("number", PAGES_ID, "301");
     Object.assign(pagesInput, {
         min: "1",
         step: "1",
     });
+
     const readInputYes = createInput("radio", READ_ID_YES);
     Object.assign(readInputYes, {
         value: "yes",
@@ -101,16 +153,34 @@ function showDialog(e) {
         name: "read",
     });
 
+    const titleError = document.createElement("span");
+    titleError.classList.add("error-message");
+
+    const authorError = document.createElement("span");
+    authorError.classList.add("error-message");
+
+    const pagesError = document.createElement("span");
+    pagesError.classList.add("error-message");
+
     titleContainer.appendChild(titleLabel);
     titleContainer.appendChild(titleInput);
+    titleContainer.appendChild(titleError);
+
     authorContainer.appendChild(authorLabel);
     authorContainer.appendChild(authorInput);
+    authorContainer.appendChild(authorError);
+
     pagesContainer.appendChild(pagesLabel);
     pagesContainer.appendChild(pagesInput);
-    readContainer.appendChild(readLabelYes);
-    readContainer.appendChild(readInputYes);
-    readContainer.appendChild(readLabelNo);
-    readContainer.appendChild(readInputNo);
+    pagesContainer.appendChild(pagesError);
+
+    yesContainer.appendChild(readLabelYes);
+    yesContainer.appendChild(readInputYes);
+    noContainer.appendChild(readLabelNo);
+    noContainer.appendChild(readInputNo);
+
+    readContainer.appendChild(yesContainer);
+    readContainer.appendChild(noContainer);
 
     bookInfoFieldset.appendChild(titleContainer);
     bookInfoFieldset.appendChild(authorContainer);
@@ -180,4 +250,29 @@ function createSubmitBtn() {
     button.textContent = "Add New Book";
 
     return button;
+}
+
+function handleFieldValidation(event) {
+    const field = event.target;
+
+    if (!field.hasAttribute("required")) {
+        return;
+    }
+
+    const container = field.closest("div");
+    const errorSpan = container?.querySelector(".error-message");
+
+    if (!errorSpan) {
+        return;
+    }
+
+    if (!field.validity.valid) {
+        errorSpan.textContent = ERROR_MESSAGES[field.id];
+        errorSpan.style.display = "inline-block";
+        field.classList.add("input-error");
+    } else {
+        errorSpan.textContent = "";
+        errorSpan.style.display = "none";
+        field.classList.remove("input-error");
+    }
 }
