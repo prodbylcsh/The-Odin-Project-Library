@@ -41,6 +41,7 @@ for (let i = 0; i < myLibrary.length; i++) {
 function createBookCard(book) {
     const div = document.createElement("div");
     div.classList.add("book");
+    div.dataset.id = book.id;
 
     const header = document.createElement("h1");
     header.textContent = book.name;
@@ -50,6 +51,16 @@ function createBookCard(book) {
     details.classList.add("details");
     details.textContent = `${book.author}, ${book.pages}`;
     div.appendChild(details);
+
+    const deleteBookBtn = document.createElement("button");
+    deleteBookBtn.classList.add("delete-book");
+    deleteBookBtn.setAttribute("aria-label", "Remove book");
+    const icon = document.createElement("i");
+    icon.classList.add("fa-solid");
+    icon.classList.add("fa-trash");
+    deleteBookBtn.appendChild(icon);
+
+    div.appendChild(deleteBookBtn);
 
     return div;
 }
