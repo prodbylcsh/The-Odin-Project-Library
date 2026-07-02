@@ -6,6 +6,7 @@ const ERROR_MESSAGES = {
     title: "Please enter a book title.",
     author: "Please enter an author.",
     pages: "Please enter number of pages.",
+    read: "Please select an option.",
 };
 
 addBookBtn.addEventListener("click", showDialog);
@@ -128,6 +129,10 @@ function showDialog(e) {
     const yesContainer = document.createElement("div");
     const noContainer = document.createElement("div");
 
+    readContainer.classList.add("radio-group");
+    const readError = document.createElement("span");
+    readError.classList.add("error-message");
+
     const TITLE_ID = "title";
     const AUTHOR_ID = "author";
     const PAGES_ID = "pages";
@@ -192,6 +197,7 @@ function showDialog(e) {
 
     readContainer.appendChild(yesContainer);
     readContainer.appendChild(noContainer);
+    readContainer.appendChild(readError);
 
     bookInfoFieldset.appendChild(titleContainer);
     bookInfoFieldset.appendChild(authorContainer);
@@ -270,7 +276,9 @@ function handleFieldValidation(event) {
         return;
     }
 
-    const container = field.closest("div");
+    const container = field.type === "radio"
+        ? field.closest(".radio-group")
+        : field.closest("div");
     const errorSpan = container?.querySelector(".error-message");
 
     if (!errorSpan) {
@@ -278,7 +286,7 @@ function handleFieldValidation(event) {
     }
 
     if (!field.validity.valid) {
-        errorSpan.textContent = ERROR_MESSAGES[field.id];
+        errorSpan.textContent = ERROR_MESSAGES[field.name] ?? ERROR_MESSAGES[field.id];
         errorSpan.style.display = "inline-block";
         field.classList.add("input-error");
     } else {
