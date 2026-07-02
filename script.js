@@ -61,6 +61,8 @@ function createBookCard(book) {
     icon.classList.add("fa-trash");
     deleteBookBtn.appendChild(icon);
 
+    deleteBookBtn.addEventListener("click", removeBook);
+
     div.appendChild(deleteBookBtn);
 
     return div;
@@ -294,4 +296,24 @@ function handleFieldValidation(event) {
         errorSpan.style.display = "none";
         field.classList.remove("input-error");
     }
+}
+
+function getBookById(id) {
+    return myLibrary.find((book) => book.id === id);
+}
+
+function removeBookFromLibrary(id) {
+    const index = myLibrary.findIndex((book) => book.id === id);
+
+    if (index !== -1) {
+        myLibrary.splice(index, 1);
+    }
+}
+
+function removeBook(event) {
+    const bookCard = event.target.closest(".book");
+    const bookId = bookCard.getAttribute("data-id");
+    removeBookFromLibrary(bookId);
+
+    bookCard.remove();
 }
