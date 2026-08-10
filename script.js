@@ -1,4 +1,38 @@
-const myLibrary = [];
+class Library {
+    books = [];
+
+    addBook(book) {
+        this.books.push(book);
+    }
+
+    removeBook(id) {
+        const index = this.books.findIndex((book) => book.id === id);
+
+        if (index !== -1) {
+            this.books.splice(index, 1);
+        }
+    }
+
+    getBook(id) {
+        return this.books.find((book) => book.id === id);
+    }
+}
+
+class Book {
+    constructor(name, author, pages, read) {
+        this.name = name;
+        this.author = author;
+        this.pages = pages;
+        this.read = read;
+        this.id = crypto.randomUUID();
+    }
+
+    toggleReadStatus() {
+        this.read = this.read === "yes" ? "no" : "yes";
+    }
+}
+
+const library = new Library();
 const libraryDiv = document.querySelector(".library");
 const addBookBtn = document.querySelector(".add-book");
 
@@ -11,17 +45,10 @@ const ERROR_MESSAGES = {
 
 addBookBtn.addEventListener("click", showDialog);
 
-function Book(name, author, pages, read) {
-    this.name = name;
-    this.author = author;
-    this.pages = pages;
-    this.read = read;
-    this.id = crypto.randomUUID();
-}
 
 function addBookToLibrary(name, author, pages, read) {
     const book = new Book(name, author, pages, read);
-    myLibrary.push(book);
+    library.addBook(book);
 }
 
 addBookToLibrary("Harry Potter and the Sorcerer's Stone", "J.K.Rowling", 309, "yes");
@@ -31,8 +58,8 @@ addBookToLibrary("The Great Gatsby", "F. Scott Fitzgerald", 218, "yes");
 addBookToLibrary("To Kill a Mockingbird", "Harper Lee", 281, "no");
 addBookToLibrary("The Lord of the Rings", "J.R.R. Tolkien", 1178, "yes");
 
-for (let i = 0; i < myLibrary.length; i++) {
-    const book = myLibrary[i];
+for (let i = 0; i < library.books.length; i++) {
+    const book = library.books[i];
 
     const bookCard = createBookCard(book);
 
@@ -112,7 +139,7 @@ function showDialog(e) {
                 formData.get("read"),
             );
 
-            const newBook = myLibrary.at(-1);
+            const newBook = library.books.at(-1);
             const bookCard = createBookCard(newBook);
             libraryDiv.appendChild(bookCard);
 
@@ -309,22 +336,10 @@ function handleFieldValidation(event) {
     }
 }
 
-function getBookById(id) {
-    return myLibrary.find((book) => book.id === id);
-}
-
-function removeBookFromLibrary(id) {
-    const index = myLibrary.findIndex((book) => book.id === id);
-
-    if (index !== -1) {
-        myLibrary.splice(index, 1);
-    }
-}
-
 function removeBook(event) {
     const bookCard = event.target.closest(".book");
     const bookId = bookCard.getAttribute("data-id");
-    removeBookFromLibrary(bookId);
+    library.removeBook(bookId);
 
     bookCard.remove();
 }
@@ -333,8 +348,8 @@ function toggleRead(event) {
     const button = event.currentTarget;
     const bookCard = button.closest(".book");
     const bookId = bookCard.getAttribute("data-id");
-    const book = getBookById(bookId);
+    const book = library.getBook(bookId);
+    book.toggleReadStatus();
 
-    book.read = book.read === "yes" ? "no" : "yes";
     button.classList.toggle("read", book.read === "yes");
 }
